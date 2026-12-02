@@ -14,13 +14,10 @@ use tokio_tungstenite::tungstenite::Message;
 
 use crate::bot::TwitchBot;
 use crate::constants::EVENTSUB_WEBSOCKET_URL;
-use crate::eventbus;
 use crate::db::commands::{create_command, remove_command};
-use crate::responses::automatic::{handle_dad_jokes, handle_follows, handle_raids};
-use crate::responses::commands::shipping_users;
-use crate::responses::redeems::handle_redeems;
 use crate::types::Command;
 use crate::utils::parse_json_data;
+use crate::{eventbus, responses};
 
 async fn handle_registering_event_sub_listeners(bot: &TwitchBot, websocket_session_id: &str) {
     let user_id = bot.user_id();
@@ -112,7 +109,7 @@ async fn handle_command(bot: Arc<TwitchBot>, _user_id: String, username: String,
         // parsing so we keep as is
         "ship" => {
             let other = contents.next().unwrap_or(&username);
-            shipping_users(&bot, &username, other).await;
+            responses::commands::shipping_users(&bot, &username, other).await;
         }
         _ => (),
     }
@@ -141,7 +138,7 @@ async fn handle_notification(bot: Arc<TwitchBot>, data: Value) {
             if message.starts_with("!") {
                 handle_command(bot, user_id, username, message).await;
             } else {
-                handle_dad_jokes(&bot, &username, &message).await;
+                responses::automatic::handle_dad_jokes(&bot, &username, &message).await;
             }
         }
         "channel.channel_points_custom_reward_redemption.add" => {
@@ -150,7 +147,7 @@ async fn handle_notification(bot: Arc<TwitchBot>, data: Value) {
             let user_id: String = parse_json_data(&event["user_id"]);
             debug!("{user}({user_id}) redeemed {redeem_name}");
 
-            handle_redeems(&bot, &redeem_name, &user, &user_id).await;
+            responses::redeems::handle_redeems(&bot, &redeem_name, &user, &user_id).await;
         }
         "channel.raid" => {
             let user_id: String = parse_json_data(&event["from_broadcaster_user_id"]);
@@ -165,7 +162,7 @@ async fn handle_notification(bot: Arc<TwitchBot>, data: Value) {
                     viewers: viewer_count,
                 }));
 
-            handle_raids(&bot, &username, &user_id).await;
+            responses::automatic::handle_raids(&bot, &username, &user_id).await;
         }
         "channel.follow" => {
             let user_id: String = parse_json_data(&event["user_id"]);
@@ -182,7 +179,7 @@ async fn handle_notification(bot: Arc<TwitchBot>, data: Value) {
                     followed_at: followed_at.clone(),
                 }));
 
-            handle_follows(&bot, &username).await;
+            responses::automatic::handle_follows(&bot, &username).await;
         }
         _ => {}
     }

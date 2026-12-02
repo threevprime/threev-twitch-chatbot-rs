@@ -136,8 +136,7 @@ pub async fn upload_widget(
         return Err(StatusCode::BAD_REQUEST);
     }
 
-    let id =
-        db::widgets::create_widget(&name).map_err(|_| StatusCode::INTERNAL_SERVER_ERROR)?;
+    let id = db::widgets::create_widget(&name).map_err(|_| StatusCode::INTERNAL_SERVER_ERROR)?;
     archive
         .extract(format!("./data/widgets/{id}"))
         .map_err(|_| StatusCode::BAD_REQUEST)?;
