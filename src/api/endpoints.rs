@@ -17,8 +17,8 @@ use std::path::PathBuf;
 use std::sync::Arc;
 
 use crate::bot::TwitchBot;
-use crate::eventbus::EventType;
 use crate::db;
+use crate::eventbus::EventType;
 use crate::types::Command;
 
 use super::types::{AddCommandRequest, CommandResponse, UploadWidgetResponse, WidgetResponse};
@@ -38,6 +38,9 @@ pub async fn websocket(State(bot): State<Arc<TwitchBot>>, ws: WebSocketUpgrade) 
                             serde_json::json!({"type": "message", "data": data})
                         }
                         EventType::Raid(data) => serde_json::json!({"type": "raid", "data": data}),
+                        EventType::Follow(data) => {
+                            serde_json::json!({"type": "follow", "data": data})
+                        }
                     };
                     if let Err(e) = socket.send(Message::Text(message.to_string().into())).await {
                         error!("Error sending data over ws: {:?}", e);
@@ -133,8 +136,7 @@ pub async fn upload_widget(
         return Err(StatusCode::BAD_REQUEST);
     }
 
-    let id =
-        db::widgets::create_widget(&name).map_err(|_| StatusCode::INTERNAL_SERVER_ERROR)?;
+    let id = db::widgets::create_widget(&name).map_err(|_| StatusCode::INTERNAL_SERVER_ERROR)?;
     archive
         .extract(format!("./data/widgets/{id}"))
         .map_err(|_| StatusCode::BAD_REQUEST)?;

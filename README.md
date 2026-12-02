@@ -2,8 +2,6 @@
 
 Rust rewrite of the TypeScript Twitch chat bot. Uses EventSub over WebSocket and SQLite for user data.
 
-## For anyone who wants to use this for themselves go to `src/constants.rs`
-
 ## Setup
 
 1. Get your token for the bot.
@@ -31,4 +29,5 @@ The database is created automatically at `./data/twitch_database.db` (mounted as
 ### Auto-Stuff
 
 - [x] Automatically shout out incoming raiders
+- [x] Automatically send message when someone follows
 - [x] Automatically reply to people who have "I am, I'm, Im, i am, i'm, im" in their message

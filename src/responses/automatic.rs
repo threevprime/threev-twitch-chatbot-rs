@@ -3,6 +3,11 @@ use crate::constants::STREAMER_USERNAME;
 
 const I_AM_ARRAY: [&str; 8] = ["I am", "Im", "I'm", "I’m", "i am", "im", "i'm", "i’m"];
 
+pub async fn handle_follows(bot: &TwitchBot, username: &str) {
+    bot.send_chat_message(&format!("Thank you for the follow {username}!!!"))
+        .await;
+}
+
 pub async fn handle_raids(bot: &TwitchBot, raider_user_name: &str, raider_user_id: &str) {
     bot.send_chat_message(&format!("!so {raider_user_name}"))
         .await;
