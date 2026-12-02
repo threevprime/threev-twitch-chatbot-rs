@@ -175,6 +175,13 @@ async fn handle_notification(bot: Arc<TwitchBot>, data: Value) {
                 .unwrap_or(Local::now());
             debug!("{username}({user_id}) followed");
 
+            bot.eventbus()
+                .send(eventbus::EventType::Follow(eventbus::FollowEvent {
+                    user_id: user_id.clone(),
+                    username: username.clone(),
+                    followed_at: followed_at.clone(),
+                }));
+
             handle_follows(&bot, &username).await;
         }
         _ => {}
