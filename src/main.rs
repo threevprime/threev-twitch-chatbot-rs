@@ -56,6 +56,8 @@ fn main() {
         // Start Axum API.
         let app = api::create_router(Arc::clone(&bot_clone));
 
+        // Has to be a 16-bit number so anything from 0 to 65535 and 0 to 1023 is usually root only
+        // In this project we use 42069 by default for Release build and 42067 for development build
         let listener = tokio::net::TcpListener::bind("0.0.0.0:42069")
             .await
             .expect("Could not bind API listener");
