@@ -11,6 +11,7 @@ pub static OAUTH_TOKEN: LazyLock<String> =
 pub static CLIENT_ID: LazyLock<String> =
     LazyLock::new(|| std::env::var("CLIENT_ID").unwrap_or_default());
 
+pub const IS_DEV: bool = cfg!(debug_assertions);
 pub const API_BASE_URL: &str = "https://api.twitch.tv/helix";
 pub const EVENTSUB_WEBSOCKET_URL: &str = "wss://eventsub.wss.twitch.tv/ws";
 pub static DATABASE_FILEPATH: LazyLock<String> = LazyLock::new(|| {
