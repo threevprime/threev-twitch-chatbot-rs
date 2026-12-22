@@ -16,7 +16,7 @@ use std::time::Duration;
 use tokio::time::sleep;
 
 use bot::TwitchBot;
-use constants::{CLIENT_ID, OAUTH_TOKEN, USER_ID};
+use constants::{CLIENT_ID, IS_DEV, OAUTH_TOKEN, USER_ID};
 use db::commands::get_commands;
 use gui::{AppState, MainWindow};
 use logger::init_logger;
@@ -58,7 +58,12 @@ fn main() {
 
         // Has to be a 16-bit number so anything from 0 to 65535 and 0 to 1023 is usually root only
         // In this project we use 42069 by default for Release build and 42067 for development build
-        let listener = tokio::net::TcpListener::bind("0.0.0.0:42069")
+        let addr = if IS_DEV {
+            "0.0.0.0:42067"
+        } else {
+            "0.0.0.0:42069"
+        };
+        let listener = tokio::net::TcpListener::bind(addr)
             .await
             .expect("Could not bind API listener");
 
